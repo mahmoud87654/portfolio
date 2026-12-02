@@ -413,26 +413,91 @@
       .proj .src-link:hover { text-decoration: underline; }
       .proj .src-link svg { width: 15px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-      /* ---------- Certificates ---------- */
-      .cert-group { margin-top: 38px; }
-      .cert-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 16px; }
-      .cert-group-head h3 { font-family: "Sora", sans-serif; font-size: 1.3rem; margin: 0; }
+      /* ---------- Certificates — one timeline per track ---------- */
+      .cert-group { margin-top: 46px; }
+      .cert-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 22px; }
+      .cert-group-head h3 { font-family: "Sora", sans-serif; font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 11px; }
+      .cert-group-head h3::before {
+        content: ""; width: 11px; height: 11px; flex: none;
+        background: var(--accent); transform: rotate(45deg); border-radius: 2px;
+        box-shadow: 0 0 0 4px var(--accent-soft);
+      }
       .cert-group-head span { color: var(--muted); font-weight: 600; font-size: .92rem; }
-      .cert-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+      /* The track: a vertical rail whose accent fill grows as you
+         scroll through the group's certificates (--tlp is set by JS). */
+      .cert-list {
+        position: relative; display: flex; flex-direction: column; gap: 20px;
+        margin-left: 6px; padding-left: 42px;
+      }
+      .cert-list::before {
+        content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 3px;
+        border-radius: 3px; background: var(--line);
+      }
+      .cert-list::after {
+        content: ""; position: absolute; left: 6px; top: 10px; width: 3px; border-radius: 3px;
+        height: calc(var(--tlp, 0) * (100% - 20px));
+        background: linear-gradient(to bottom, var(--accent), var(--accent-strong));
+        box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+
+      /* Modern certificate card */
       .cert {
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-        padding: 14px; display: flex; flex-direction: column; gap: 13px;
+        position: relative;
+        background: linear-gradient(155deg, var(--surface) 55%, var(--surface-2));
+        border: 1px solid var(--line); border-radius: 20px;
+        padding: 16px; display: flex; flex-direction: column; gap: 15px;
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, opacity .5s ease;
       }
+      .cert:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+      /* Node on the rail — lights up when the certificate scrolls in */
+      .cert::before {
+        content: ""; position: absolute; left: -42px; top: 34px; z-index: 2;
+        width: 15px; height: 15px; border-radius: 50%;
+        background: var(--surface); border: 3px solid var(--line);
+        transition: background .45s ease, border-color .45s ease, box-shadow .45s ease, transform .45s cubic-bezier(.34, 1.56, .64, 1);
+      }
+      .cert.node-on::before {
+        background: var(--accent); border-color: var(--accent); transform: scale(1.15);
+        box-shadow: 0 0 0 5px var(--accent-soft), 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+      }
+      /* Connector from the node to the card */
+      .cert::after {
+        content: ""; position: absolute; left: -27px; top: 40.5px;
+        width: 27px; height: 2px; background: var(--line); transition: background .45s ease;
+      }
+      .cert.node-on::after { background: var(--accent); opacity: .55; }
+      /* Date label in the gutter — wide screens only, filled in by JS */
+      .cert .tl-date { display: none; }
+
       .cert .thumb-wrap {
-        display: block; width: 100%; aspect-ratio: 16 / 10.5;
-        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        position: relative; display: block; width: 100%; aspect-ratio: 16 / 10.5;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px;
         overflow: hidden; padding: 0; cursor: zoom-in; font-family: inherit;
+        transition: transform .35s ease, border-color .25s ease, box-shadow .35s ease;
       }
+      .cert .thumb-wrap:hover { border-color: var(--accent); box-shadow: 0 14px 30px rgba(29, 42, 38, 0.16); }
+      /* Verified-style seal on the certificate image */
+      .cert .thumb-wrap::before {
+        content: "✓"; position: absolute; top: 10px; right: 10px; z-index: 3;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: flex; align-items: center; justify-content: center;
+        font-size: .85rem; font-weight: 800; font-family: "Manrope", sans-serif;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, .28);
+      }
+      /* Light sweep across the certificate on hover */
+      .cert .thumb-wrap::after {
+        content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .38) 50%, transparent 68%);
+        transform: translateX(-130%); transition: transform .85s ease;
+      }
+      .cert:hover .thumb-wrap::after { transform: translateX(130%); }
       .cert img.thumb {
         width: 100%; height: 100%; object-fit: contain; display: block;
-        background: #ffffff;
+        background: #ffffff; transition: transform .45s ease;
       }
-      .cert .thumb-wrap:hover { border-color: var(--accent); }
+      .cert .thumb-wrap:hover img.thumb { transform: scale(1.04); }
       .cert .cert-tile {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
         cursor: default; background: var(--accent-soft); color: var(--accent-strong);
@@ -441,7 +506,7 @@
       .cert .cert-tile svg { width: 40px; height: 40px; fill: var(--accent); opacity: .85; }
       .cert .cert-tile small { font-family: "Manrope", sans-serif; font-weight: 600; font-size: .82rem; color: var(--ink-soft); }
       .cert .c-body { min-width: 0; padding: 0 6px 6px; }
-      .cert h4 { margin: 0 0 3px; font-size: 1rem; font-family: "Sora", sans-serif; line-height: 1.35; }
+      .cert h4 { margin: 0 0 3px; font-size: 1.05rem; font-family: "Sora", sans-serif; line-height: 1.35; }
       .cert .issuer { color: var(--ink-soft); font-size: .9rem; font-weight: 600; }
       .cert .c-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
       .cert .c-meta span {
@@ -462,10 +527,6 @@
       .cert-filters button:hover { border-color: var(--accent); color: var(--accent-strong); }
       .cert-filters button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
       .cert-filters button .n { opacity: .75; font-size: .78rem; }
-      .cert { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, opacity .5s ease; }
-      .cert:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
-      .cert img.thumb { transition: transform .45s ease; }
-      .cert .thumb-wrap:hover img.thumb { transform: scale(1.04); }
       .cert-group.filtered-out { display: none; }
       .cert .verify-link {
         display: inline-block; margin-top: 9px;
@@ -473,6 +534,27 @@
         color: var(--accent-strong); font-weight: 700; text-decoration: none;
       }
       .cert .verify-link:hover { text-decoration: underline; }
+
+      /* Card interior: certificate image beside its details */
+      @media (min-width: 720px) {
+        .cert { flex-direction: row; align-items: center; gap: 20px; padding: 18px; }
+        .cert .thumb-wrap { flex: 0 0 292px; width: 292px; }
+        .cert .c-body { flex: 1; padding: 0 6px 0 0; }
+      }
+      /* Wide screens: the rail moves right and each date sits in the
+         gutter beside its node, like a classic timeline. */
+      @media (min-width: 1024px) {
+        .cert-list { margin-left: 0; padding-left: 176px; }
+        .cert-list::before, .cert-list::after { left: 138px; }
+        .cert::before { left: -44px; }
+        .cert::after { left: -29px; width: 29px; }
+        .cert .tl-date {
+          display: block; position: absolute; top: 29px; left: -176px; width: 118px;
+          text-align: right; font-family: "Fira Code", monospace; font-size: .8rem;
+          line-height: 1.5; color: var(--muted); font-weight: 500;
+        }
+        .cert.node-on .tl-date { color: var(--accent-strong); }
+      }
 
       /* Certificate lightbox — tap a certificate to see it full-size */
       .lightbox {
@@ -583,7 +665,7 @@
         .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 44px; }
         .portrait-wrap { max-width: 340px; }
         .stats { grid-template-columns: repeat(2, 1fr); }
-        .grid-2, .skill-groups, .proj-grid, .cert-list, .footer-grid, .tl-cols { grid-template-columns: 1fr; }
+        .grid-2, .skill-groups, .proj-grid, .footer-grid, .tl-cols { grid-template-columns: 1fr; }
         .nav { position: relative; flex-wrap: wrap; }
         .brand { margin-right: 0; }
         .nav-toggle { display: inline-flex; }
@@ -602,6 +684,8 @@
         .rv-init { opacity: 1; transform: none; }
         .rv-in { transition: none; }
         .cert:hover { transform: none; }
+        .cert::before, .cert::after { transition: none; }
+        .cert .thumb-wrap, .cert .thumb-wrap::after { transition: none; }
         .cert img.thumb, .cert .thumb-wrap:hover img.thumb { transition: none; transform: none; }
         .lightbox.open img { animation: none; }
         .bg-grid, .bg-orb, .bg-ring, .bg-diamond, .bg-bars span { animation: none !important; }
@@ -909,7 +993,7 @@
         <div class="sec-head">
           <h2><span class="accent">&lt;/</span>Certificates<span class="accent">&gt;</span></h2>
           <div class="rule"></div>
-          <p>Grouped by programme, with the completion date of each certificate. Filter by programme, then tap any certificate to view it full-size and step through the rest.</p>
+          <p>Every programme has its own timeline — follow the line as it fills and each certificate lights up on its date. Filter by programme, then tap any certificate to view it full-size and step through the rest.</p>
         </div>
         <div class="cert-filters" role="group" aria-label="Filter certificates by programme">
           <button type="button" class="active" data-filter="all">All <span class="n">16</span></button>
@@ -1328,6 +1412,78 @@
           if (Math.abs(dx) > 48) show(idx + (dx < 0 ? 1 : -1));
           touchX = null;
         }, { passive: true });
+      })();
+
+      /* Certificate timelines — each track gets date labels in the gutter
+         on wide screens, nodes that light up as their certificate arrives,
+         a progress fill that grows down the rail while scrolling, and a
+         gentle 3D tilt on the certificate image under the mouse. */
+      (function () {
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* Gutter date labels, copied from each card's date chip */
+        document.querySelectorAll(".cert").forEach(function (card) {
+          var d = card.querySelector(".c-meta .date");
+          if (!d) return;
+          var s = document.createElement("span");
+          s.className = "tl-date";
+          s.textContent = d.textContent.trim();
+          s.setAttribute("aria-hidden", "true");
+          card.appendChild(s);
+        });
+
+        /* Nodes light up as certificates enter the viewport */
+        var cards = document.querySelectorAll(".cert");
+        if ("IntersectionObserver" in window && !reduce) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) { en.target.classList.add("node-on"); io.unobserve(en.target); }
+            });
+          }, { threshold: 0.35 });
+          cards.forEach(function (c) { io.observe(c); });
+        } else {
+          cards.forEach(function (c) { c.classList.add("node-on"); });
+        }
+
+        /* Progress fill per track */
+        var lists = Array.from(document.querySelectorAll(".cert-list"));
+        function fill() {
+          lists.forEach(function (list) {
+            var g = list.closest(".cert-group");
+            if (g && g.classList.contains("filtered-out")) return;
+            var r = list.getBoundingClientRect();
+            if (!r.height) return;
+            var p = (window.innerHeight * 0.72 - r.top) / r.height;
+            p = Math.max(0, Math.min(1, p));
+            list.style.setProperty("--tlp", p.toFixed(3));
+          });
+        }
+        var ticking = false;
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () { ticking = false; fill(); });
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        document.querySelectorAll(".cert-filters button").forEach(function (b) {
+          b.addEventListener("click", function () { setTimeout(fill, 40); });
+        });
+        fill();
+
+        /* 3D tilt on the certificate image */
+        if (window.matchMedia("(pointer: fine)").matches && !reduce) {
+          document.querySelectorAll(".cert .thumb-wrap").forEach(function (tw) {
+            tw.addEventListener("mousemove", function (e) {
+              var r = tw.getBoundingClientRect();
+              if (!r.width || !r.height) return;
+              var px = (e.clientX - r.left) / r.width - 0.5;
+              var py = (e.clientY - r.top) / r.height - 0.5;
+              tw.style.transform = "perspective(700px) rotateY(" + (px * 7).toFixed(2) + "deg) rotateX(" + (-py * 7).toFixed(2) + "deg)";
+            });
+            tw.addEventListener("mouseleave", function () { tw.style.transform = ""; });
+          });
+        }
       })();
 
       /* Back to top */
